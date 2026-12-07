@@ -9,6 +9,7 @@ import { useCloseWeek, useReopenWeek } from '../hooks/usePoints';
 import { CountdownTimer } from '../features/countdown/CountdownTimer';
 import { Podium } from '../features/leaderboard/Podium';
 import { RankedList } from '../features/leaderboard/RankedList';
+import { UpcomingTab } from '../features/upcoming/UpcomingTab';
 import { HallOfFame } from '../features/hall-of-fame/HallOfFame';
 import { ActivityFeed } from '../features/leaderboard/ActivityFeed';
 import { WinnerAnnouncement } from '../features/hall-of-fame/WinnerAnnouncement';
@@ -30,6 +31,7 @@ import type { LeaderboardScope } from '../types';
 const TABS = [
   { id: 'weekly', label: 'This Week' },
   { id: 'alltime', label: 'All Time' },
+  { id: 'upcoming', label: 'Upcoming' },
   { id: 'hall-of-fame', label: 'Hall of Fame' },
 ] as const;
 
@@ -39,7 +41,7 @@ export function LeaderboardPage() {
   const { user, isAdmin, logout } = useAuth();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = (searchParams.get('view') as LeaderboardScope | 'hall-of-fame') || 'weekly';
+  const activeTab = (searchParams.get('view') as LeaderboardScope | 'hall-of-fame' | 'upcoming') || 'weekly';
 
   // The class is applied before first paint by an inline script in index.html.
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
@@ -71,7 +73,7 @@ export function LeaderboardPage() {
   const { spring } = useBoardMotion();
   const reopenWeekMutation = useReopenWeek();
 
-  const handleTabChange = (tab: 'weekly' | 'alltime' | 'hall-of-fame') => {
+  const handleTabChange = (tab: (typeof TABS)[number]['id']) => {
     setSearchParams({ view: tab });
   };
 
@@ -236,6 +238,8 @@ export function LeaderboardPage() {
         {/* Content Area */}
         {activeTab === 'hall-of-fame' ? (
           <HallOfFame />
+        ) : activeTab === 'upcoming' ? (
+          <UpcomingTab isAdmin={isAdmin} />
         ) : (
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-4 lg:gap-8">
             {/* Standings ledger */}
