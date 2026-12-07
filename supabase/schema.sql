@@ -490,6 +490,7 @@ language plpgsql security definer set search_path = public as $$
 declare
   v_row opportunity_assignments;
   v_week text;
+  v_end timestamptz;
   v_entry text;
 begin
   select * into v_row from opportunity_assignments where id = p_id for update;
@@ -499,6 +500,16 @@ begin
   select id into v_week from weeks where status = 'open' order by start_at limit 1;
   if v_week is null then
     return; -- stays pending until a week is open
+  end if;
+  -- Lock the week (waits for a concurrent do_close_week) and re-check it is still open.
+  select end_at into v_end from weeks where id = v_week and status = 'open' for share;
+  if not found then
+    return;
+  end if;
+  -- Ended but not yet closed: stay pending; the next cron run awards into the new week.
+  if v_end <= now()
+     and not exists (select 1 from weeks n where n.start_at > (select start_at from weeks where id = v_week)) then
+    return;
   end if;
   insert into point_entries (member_id, week_id, delta, reason_category, note, created_by)
   values (v_row.member_id, v_week, v_row.points, 'Opportunity', v_row.title, v_row.created_by)
@@ -561,6 +572,10 @@ begin
   perform require_admin();
   if not exists (select 1 from weeks where status = 'open') then
     raise exception 'No open week. Reopen a week first.';
+  end if;
+  if exists (select 1 from weeks w where w.status = 'open' and w.end_at <= now()
+             and not exists (select 1 from weeks n where n.start_at > w.start_at)) then
+    raise exception 'This week has ended and is closing. Try again in a minute.';
   end if;
   for v_id in
     select id from opportunity_assignments where opportunity_id = p_opportunity_id and status = 'pending'
