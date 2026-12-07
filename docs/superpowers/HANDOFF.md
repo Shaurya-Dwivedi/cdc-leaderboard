@@ -28,17 +28,18 @@ Read this first in a new chat. Then read the spec and the plan. Update the Progr
 
 - [x] Brainstorm and spec
 - [x] Plan
-- [ ] Task 1: Assignment model, mock API, client interface
-- [ ] Task 2: Supabase schema
-- [ ] Task 3: CSV parsing + `useOpportunities`
-- [ ] Task 4: Public Upcoming tab
-- [ ] Task 5: Admin assign, Completed column, revert
-- [ ] Task 6: Simplify ranking tabs, remove countdown and dark mode
-- [ ] Task 7: SPC retheme
-- [ ] Task 8: README
-- [ ] Task 9: placements-26 id column PR (ask before pushing)
-- [ ] Final whole-branch review, then PR to `main`
+- [x] Task 1: Assignment model, mock API, client interface
+- [x] Task 2: Supabase schema
+- [x] Task 3: CSV parsing + `useOpportunities`
+- [x] Task 4: Public Upcoming tab
+- [x] Task 5: Admin assign, Completed column, revert
+- [x] Task 6: Simplify ranking tabs, remove countdown and dark mode
+- [x] Task 7: SPC retheme
+- [x] Task 8: README
+- [ ] Task 9: placements-26 id column PR (ask before pushing) — committed locally (7bedc5e, branch `add-event-ids`, clone in the job tmp dir), NOT pushed; waiting on the user
+- [x] Final whole-branch review (fixes applied), then draft PR to `main`
 
 ## Log
 
 - 2026-12-07: Brainstormed with the user; spec and plan written and committed. Waiting on the user's plan review.
+- 2026-12-07: Ran the plan with subagent-driven development in worktree branch `worktree-opps-spc`. Tasks 1-8 done, each reviewed, with fix rounds on 2, 3, 5 and 7. Final review fixes landed in 4d3d38f. 41 tests pass and the build is green. SQL was not executed (no psql). No browser screenshots were taken (the Playwright MCP was down). Ruling: opportunity awards go to the latest open week while a week is reopened. Task 9 is committed locally only.
