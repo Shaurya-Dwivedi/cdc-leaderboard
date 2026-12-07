@@ -1,11 +1,8 @@
 import { useActivity } from '../../hooks/usePoints';
-import { CONFIG } from '../../config';
 import { formatDistanceToNow } from 'date-fns';
 
 export function ActivityFeed() {
   const { data: activities = [], isLoading } = useActivity();
-
-  if (!CONFIG.SHOW_PUBLIC_FEED) return null;
 
   return (
     <section>

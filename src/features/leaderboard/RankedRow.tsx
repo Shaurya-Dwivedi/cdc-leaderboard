@@ -44,15 +44,6 @@ export function RankedRow({
   const isCurrentUser = user.id === entry.memberId;
   const isAdmin = user.role === 'admin';
 
-  const delta = entry.delta;
-  const deltaLabel =
-    delta == null
-      ? null
-      : delta > 0
-      ? `Moved up ${delta} positions`
-      : delta < 0
-      ? `Moved down ${Math.abs(delta)} positions`
-      : 'No change';
   const weekly = showWeeklyPoints && entry.weeklyPoints != null ? entry.weeklyPoints : null;
 
   const name = (
@@ -122,13 +113,6 @@ export function RankedRow({
           <BoardNumber value={entry.totalPoints} className="font-semibold" />
           <span className="rb-unit">pts</span>
         </span>
-        <span className="rb-sec rb-move rb-num text-xs text-text-muted">
-          {deltaLabel && (
-            <span role="img" aria-label={deltaLabel}>
-              {delta! > 0 ? `▲${delta}` : delta! < 0 ? `▼${Math.abs(delta!)}` : '–'}
-            </span>
-          )}
-        </span>
         <span className="rb-sec rb-wk rb-num text-xs">
           {weekly != null && (
             <>
@@ -164,16 +148,8 @@ export function RankedRow({
             exit={{ opacity: 0 }}
             transition={fade}
           >
-            <dt className="text-text-muted">Movement</dt>
-            <dd>{deltaLabel ?? '—'}</dd>
-            <dt className="text-text-muted">Previous rank</dt>
-            <dd className="rb-num">{entry.previousRank ?? '—'}</dd>
-            {weekly != null && (
-              <>
-                <dt className="text-text-muted">This week</dt>
-                <dd className="rb-num">+{weekly} pts</dd>
-              </>
-            )}
+            <dt className="text-text-muted">This week</dt>
+            <dd className="rb-num">{weekly != null ? `+${weekly} pts` : '—'}</dd>
           </motion.dl>
         )}
       </AnimatePresence>

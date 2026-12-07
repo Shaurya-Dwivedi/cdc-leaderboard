@@ -6,7 +6,6 @@ import { useAuth } from '../hooks/useAuth';
 import { useLeaderboard } from '../hooks/useLeaderboard';
 import { useCurrentWeek, useWeeks } from '../hooks/useWeeks';
 import { useCloseWeek, useReopenWeek } from '../hooks/usePoints';
-import { CountdownTimer } from '../features/countdown/CountdownTimer';
 import { Podium } from '../features/leaderboard/Podium';
 import { RankedList } from '../features/leaderboard/RankedList';
 import { UpcomingTab } from '../features/upcoming/UpcomingTab';
@@ -21,7 +20,6 @@ import { RewardManager } from '../features/admin/RewardManager';
 import { AdminLoginModal } from '../features/admin/AdminLoginModal';
 import { ConfirmDialog } from '../shared/ui/ConfirmDialog';
 import { LayoutGroup, motion } from 'motion/react';
-import { Sun, Moon } from 'lucide-react';
 import { useBoardMotion } from '../features/leaderboard/board/motion';
 import './results-board.css';
 import { cn } from '../lib/utils';
@@ -42,11 +40,6 @@ export function LeaderboardPage() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = (searchParams.get('view') as LeaderboardScope | 'hall-of-fame' | 'upcoming') || 'weekly';
-
-  // The class is applied before first paint by an inline script in index.html.
-  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
-    document.documentElement.classList.contains('light') ? 'light' : 'dark',
-  );
 
   // Modals state
   const [isAwardOpen, setIsAwardOpen] = useState(false);
@@ -75,21 +68,6 @@ export function LeaderboardPage() {
 
   const handleTabChange = (tab: (typeof TABS)[number]['id']) => {
     setSearchParams({ view: tab });
-  };
-
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    try {
-      localStorage.setItem('theme', next);
-    } catch {
-      // storage blocked: theme just won't survive a refresh
-    }
-    if (next === 'light') {
-      document.documentElement.classList.add('light');
-    } else {
-      document.documentElement.classList.remove('light');
-    }
   };
 
   const handleOpenAward = (memberId?: string) => {
@@ -126,10 +104,6 @@ export function LeaderboardPage() {
           </div>
 
           <div className="flex shrink-0 items-center">
-            <button onClick={toggleTheme} className="rb-btn-icon" title="Toggle Theme" aria-label="Toggle Theme">
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
             {isAdmin ? (
               <>
                 <span className="hidden border-l border-border pl-3 text-xs font-medium md:block">{user.name}</span>
@@ -147,20 +121,13 @@ export function LeaderboardPage() {
         </div>
       </header>
 
-      {/* Notice: week status + countdown */}
-      <section className="border-b border-border py-6 md:py-8">
-        <div className="mx-auto flex max-w-6xl flex-col px-4 gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="rb-eyebrow">
-              {isReopened && currentWeek
-                ? `Week ${currentWeek.id.replace('w-', '')} reopened for adjustments`
-                : `${currentWeek ? `Week ${currentWeek.id.replace('w-', '')}` : 'This week'} closes Sunday ${CONFIG.WEEK_END_TIME} (${CONFIG.TIMEZONE})`}
-            </p>
-            <p className="rb-serif mt-2 text-3xl md:text-4xl">Closes in</p>
-          </div>
-
-          <CountdownTimer />
-        </div>
+      {/* Notice: week status */}
+      <section className="border-b border-border py-3">
+        <p className="rb-eyebrow mx-auto max-w-6xl px-4 text-text-muted">
+          {isReopened && currentWeek
+            ? `Week ${currentWeek.id.replace('w-', '')} reopened for adjustments`
+            : `${currentWeek ? `Week ${currentWeek.id.replace('w-', '')}` : 'This week'} · resets Sunday 23:59 IST`}
+        </p>
       </section>
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 pt-6">
@@ -252,7 +219,6 @@ export function LeaderboardPage() {
                 <div className="rb-colhead rb-grid hidden lg:grid" aria-hidden>
                   <span className="rb-rank">No.</span>
                   <span className="rb-name">Member</span>
-                  <span className="rb-move text-right">Move</span>
                   <span className="rb-wk text-right">{leaderboardScope === 'alltime' ? 'This wk' : ''}</span>
                   <span className="rb-pts text-right">Points</span>
                 </div>
@@ -279,7 +245,7 @@ export function LeaderboardPage() {
 
             {/* Activity feed & rewards */}
             <aside className="space-y-10 lg:border-l lg:border-border lg:pl-6">
-              <ActivityFeed />
+              {isAdmin && <ActivityFeed />}
 
               <section>
                 <h4 className="rb-serif border-b border-text-primary pb-2 text-lg">Weekly Rewards</h4>

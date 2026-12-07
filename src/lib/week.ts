@@ -81,13 +81,6 @@ export function getTimeRemaining(endAt: string, serverOffsetMs: number): TimeRem
 }
 
 /**
- * Check if the remaining time is in the urgency window (last 24 hours).
- */
-export function isUrgent(remaining: TimeRemaining): boolean {
-  return remaining.totalMs > 0 && remaining.totalMs <= CONFIG.URGENCY_THRESHOLD_MS;
-}
-
-/**
  * Format a date range for display: "Nov 4 – Nov 10, 2024"
  */
 export function formatWeekRange(startAt: string, endAt: string): string {
