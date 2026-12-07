@@ -59,7 +59,7 @@ New reason category `Opportunity` (added to `ReasonCategory`, `CONFIG.REASON_CAT
 ## API (ApiClient additions)
 
 - `getAssignments(): Promise<Assignment[]>` – public read. All assignments (table is small).
-- `assignMember(input: { opportunityId, memberId, points, title, endsAt }): Promise<Assignment>` – admin. Rejects duplicates and ended opportunities.
+- `assignMember(input: { opportunityId, memberId, points, title, endsAt }): Promise<Assignment>` – admin. Rejects duplicates and assigning yourself (same rule as `check_cannot_self_award`).
 - `unassign(assignmentId): Promise<void>` – admin, pending only.
 - `syncOpportunities(items: { opportunityId, title, endsAt, cancelled }[]): Promise<void>` – admin. Updates the snapshot on pending rows only.
 - `completeOpportunity(opportunityId): Promise<void>` – admin. Awards all pending, non-cancelled rows now.
