@@ -47,26 +47,26 @@ export function AssignModal({ opportunity, onClose }: { opportunity: Opportunity
       <Modal open={!!opportunity} onClose={close} title={`Assign · ${opportunity?.title ?? ''}`}>
         <div className="space-y-3 text-sm">
           <select aria-label="Member" value={memberId} onChange={(e) => setMemberId(e.target.value)}
-            className="w-full border border-border bg-surface-card px-2 py-1.5">
+            className="w-full rounded-lg border border-border bg-surface-card px-3 py-2">
             <option value="">Select member…</option>
             {available.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             <option value={NEW}>+ New member</option>
           </select>
           {memberId === NEW && (
             <input aria-label="New member name" value={name} onChange={(e) => setName(e.target.value)}
-              placeholder="Name" className="w-full border border-border bg-surface-card px-2 py-1.5" />
+              placeholder="Name" className="w-full rounded-lg border border-border bg-surface-card px-3 py-2" />
           )}
           <input aria-label="Points" type="number" min={1} value={points}
             onChange={(e) => setPoints(Number(e.target.value))}
-            className="w-full border border-border bg-surface-card px-2 py-1.5" />
+            className="w-full rounded-lg border border-border bg-surface-card px-3 py-2" />
           <div className="flex justify-between gap-3">
             <button type="button" disabled={!valid || busy} onClick={submit}
-              className="bg-accent px-4 py-2 font-bold text-white disabled:opacity-50 cursor-pointer">
+              className="rb-btn rb-btn-primary cursor-pointer">
               Assign
             </button>
             {hasPending && (
               <button type="button" onClick={() => setConfirm(true)}
-                className="border border-border px-4 py-2 font-medium cursor-pointer">
+                className="rb-btn cursor-pointer">
                 Mark done
               </button>
             )}

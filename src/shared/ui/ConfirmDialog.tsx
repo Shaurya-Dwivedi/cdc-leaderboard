@@ -40,7 +40,7 @@ export function ConfirmDialog({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-text-muted hover:bg-surface-secondary transition-colors cursor-pointer"
+          className="rounded-full border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent hover:text-white transition-colors cursor-pointer"
         >
           Cancel
         </button>
@@ -50,7 +50,7 @@ export function ConfirmDialog({
             onConfirm();
             onClose();
           }}
-          className={`rounded-lg px-4 py-2 text-sm font-bold text-white transition-colors cursor-pointer ${
+          className={`rounded-full px-4 py-2 text-sm font-bold text-white transition-colors cursor-pointer ${
             variant === 'danger'
               ? 'bg-red-500 hover:bg-red-600'
               : 'bg-accent hover:bg-accent-hover'

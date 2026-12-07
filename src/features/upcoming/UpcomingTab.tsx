@@ -41,7 +41,7 @@ export function UpcomingTab({ isAdmin }: { isAdmin: boolean }) {
         {groups.size === 0 && <EmptyState icon={<CalendarX className="h-8 w-8" />} title="No upcoming processes" />}
         {[...groups].map(([date, list]) => (
           <section key={date}>
-            <h2 className="rb-serif border-b border-text-primary pb-2 text-xl">{dayLabel(date)}</h2>
+            <h2 className="rb-heading border-b border-border pb-2 text-xl">{dayLabel(date)}</h2>
             <ul className="mt-3 space-y-3">
               {list.map((o) => (
                 <OpportunityCard
@@ -50,7 +50,7 @@ export function UpcomingTab({ isAdmin }: { isAdmin: boolean }) {
                   assignments={assignments}
                   actions={isAdmin && (
                     <button type="button" onClick={() => setAssigning(o)}
-                      className="border border-border px-2 py-1 text-xs font-medium cursor-pointer">
+                      className="rounded-full border border-accent px-3 py-1 text-xs font-medium text-accent hover:bg-accent hover:text-white cursor-pointer">
                       Assign
                     </button>
                   )}

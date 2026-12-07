@@ -14,7 +14,7 @@ function Logo({ company, url }: { company: string; url: string | null }) {
   const [failed, setFailed] = useState(false);
   if (!url || failed) {
     return (
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-border text-xs font-semibold uppercase">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border text-xs font-semibold uppercase">
         {company.trim().slice(0, 2)}
       </span>
     );
@@ -24,7 +24,7 @@ function Logo({ company, url }: { company: string; url: string | null }) {
       src={url}
       alt=""
       onError={() => setFailed(true)}
-      className="h-10 w-10 shrink-0 border border-border object-contain"
+      className="h-10 w-10 shrink-0 rounded-lg border border-border object-contain"
     />
   );
 }
@@ -32,7 +32,7 @@ function Logo({ company, url }: { company: string; url: string | null }) {
 export function OpportunityCard({ opportunity: o, assignments, actions, chipAction }: Props) {
   const mine = assignments.filter((a) => a.opportunityId === o.id);
   return (
-    <li className={cn('border p-3', o.status === 'tentative' ? 'border-dashed border-text-muted' : 'border-border')}>
+    <li className={cn('rb-card p-4', o.status === 'tentative' && 'border-dashed border-text-muted')}>
       <div className="flex items-start gap-3">
         <Logo company={o.company} url={o.logoUrl} />
         <div className="min-w-0 flex-1">
@@ -40,9 +40,9 @@ export function OpportunityCard({ opportunity: o, assignments, actions, chipActi
             <span className={cn('font-semibold', o.status === 'cancelled' && 'line-through text-text-muted')}>
               {o.company}
             </span>
-            <span className="border border-border px-1.5 text-[11px] uppercase tracking-wide">{o.process}</span>
+            <span className="rounded-full border border-border px-2 text-[11px] uppercase tracking-wide">{o.process}</span>
             {o.status === 'cancelled' && (
-              <span className="border border-border px-1.5 text-[11px] uppercase tracking-wide">Cancelled</span>
+              <span className="rounded-full border border-border px-2 text-[11px] uppercase tracking-wide">Cancelled</span>
             )}
           </div>
           <p className="mt-1 text-xs text-text-muted">
@@ -56,7 +56,7 @@ export function OpportunityCard({ opportunity: o, assignments, actions, chipActi
           <span className="text-text-muted">Yet to be assigned, ask OC to assign</span>
         ) : (
           mine.map((a) => (
-            <span key={a.id} className="inline-flex items-center gap-1 border border-border px-2 py-0.5">
+            <span key={a.id} className="inline-flex items-center gap-1 rounded-full bg-surface-secondary px-2.5 py-0.5">
               {a.memberName} · {a.points} pts
               {chipAction?.(a)}
             </span>

@@ -52,7 +52,7 @@ export function AddMemberModal({ open, onClose }: AddMemberModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-text-muted hover:text-text-primary rounded-lg transition-colors"
+            className="rounded-full border border-accent px-4 py-2 text-xs font-semibold text-accent hover:bg-accent hover:text-white transition-colors"
           >
             Cancel
           </button>
@@ -60,7 +60,7 @@ export function AddMemberModal({ open, onClose }: AddMemberModalProps) {
             type="submit"
             disabled={!canSubmit}
             className={cn(
-              'px-4 py-2 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5',
+              'px-4 py-2 text-xs font-bold rounded-full transition-colors flex items-center gap-1.5',
               canSubmit
                 ? 'bg-accent text-white hover:bg-accent-hover shadow-md shadow-accent/20'
                 : 'bg-surface-secondary text-text-muted cursor-not-allowed',

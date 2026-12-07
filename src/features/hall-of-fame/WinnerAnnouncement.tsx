@@ -17,7 +17,7 @@ function WinnerLine({ w, reward }: { w: Winner; reward?: string }) {
         {w.rank}
       </span>
       <span className="min-w-0">
-        <span className={`block truncate ${first ? 'rb-serif text-xl' : 'text-sm font-semibold'}`}>{w.memberName}</span>
+        <span className={`block truncate ${first ? 'rb-heading text-xl' : 'text-sm font-semibold'}`}>{w.memberName}</span>
         <span className="block text-[11px] text-text-muted">{reward?.split('+')[0]}</span>
       </span>
       <span className="rb-num text-sm font-semibold">
@@ -77,13 +77,13 @@ export function WinnerAnnouncement() {
       <div className="space-y-5 py-2">
         <div>
           <span className="rb-eyebrow">Official Standings Finalized</span>
-          <h3 className="rb-serif mt-1 text-2xl">Week {latest.id.replace('w-', '')} Winners</h3>
+          <h3 className="rb-heading mt-1 text-2xl">Week {latest.id.replace('w-', '')} Winners</h3>
           <p className="mt-1 max-w-sm text-xs text-text-muted">
             Congratulations to this week’s top contributors for stellar support and impact!
           </p>
         </div>
 
-        <ol className="border-t border-text-primary">
+        <ol className="border-t border-border">
           {[...latest.winners]
             .sort((a, b) => a.rank - b.rank)
             .map((w) => (

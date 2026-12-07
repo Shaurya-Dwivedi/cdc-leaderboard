@@ -38,7 +38,7 @@ export function WeekCard({ week, allWeeks }: WeekCardProps) {
       >
         <div>
           <div className="flex flex-wrap items-baseline gap-x-3">
-            <span className="rb-serif text-xl">Week {week.id.replace('w-', '')}</span>
+            <span className="rb-heading text-xl">Week {week.id.replace('w-', '')}</span>
             <span className="rb-num text-xs text-text-muted">{formatWeekRange(week.startAt, week.endAt)}</span>
           </div>
 

@@ -19,8 +19,8 @@ import { AuditLog } from '../features/admin/AuditLog';
 import { RewardManager } from '../features/admin/RewardManager';
 import { AdminLoginModal } from '../features/admin/AdminLoginModal';
 import { ConfirmDialog } from '../shared/ui/ConfirmDialog';
-import { LayoutGroup, motion } from 'motion/react';
-import { useBoardMotion } from '../features/leaderboard/board/motion';
+import { LayoutGroup } from 'motion/react';
+import logo from '../assets/logo.png';
 import './results-board.css';
 import { cn } from '../lib/utils';
 import { splitPodium } from '../lib/ranking';
@@ -63,7 +63,6 @@ export function LeaderboardPage() {
   const { data: entries, isLoading } = useLeaderboard(leaderboardScope);
 
   const closeWeekMutation = useCloseWeek();
-  const { spring } = useBoardMotion();
   const reopenWeekMutation = useReopenWeek();
 
   const handleTabChange = (tab: (typeof TABS)[number]['id']) => {
@@ -92,24 +91,21 @@ export function LeaderboardPage() {
   };
 
   return (
-    <div className="rb pb-24">
-      {/* Masthead */}
-      <header className="sticky top-0 z-30 h-14 border-b border-text-primary bg-surface">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4">
-          <div className="min-w-0">
-            <h1 className="rb-serif truncate text-lg leading-none md:text-xl">CDC Support Scoreboard</h1>
-            <p className="rb-eyebrow mt-1 hidden truncate sm:block">
-              Weekly & All-Time Engineering Support Impact Leaderboard
-            </p>
+    <div className="rb">
+      {/* Header: logo, centred two-line title, admin controls */}
+      <header className="bg-[#EBEBEB]">
+        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3">
+          <img src={logo} alt="IIT Jodhpur" className="h-10 w-auto justify-self-start" />
+          <div className="text-center leading-tight">
+            <p className="rb-heading text-base md:text-lg">CDC Leaderboard</p>
+            <p className="text-xs text-text-muted md:text-sm">IIT Jodhpur</p>
           </div>
-
-          <div className="flex shrink-0 items-center">
+          <div className="flex items-center justify-self-end gap-3">
             {isAdmin ? (
               <>
-                <span className="hidden border-l border-border pl-3 text-xs font-medium md:block">{user.name}</span>
+                <span className="hidden text-xs font-medium md:block">{user.name}</span>
                 <button onClick={logout} className="rb-btn" title="Sign out">
-                  <span className="font-semibold uppercase tracking-[0.12em]">Admin</span>
-                  <span className="text-text-muted">Sign out</span>
+                  Sign out
                 </button>
               </>
             ) : (
@@ -121,19 +117,16 @@ export function LeaderboardPage() {
         </div>
       </header>
 
-      {/* Notice: week status */}
-      <section className="border-b border-border py-3">
-        <p className="rb-eyebrow mx-auto max-w-6xl px-4 text-text-muted">
-          {isReopened && currentWeek
-            ? `Week ${currentWeek.id.replace('w-', '')} reopened for adjustments`
-            : `${currentWeek ? `Week ${currentWeek.id.replace('w-', '')}` : 'This week'} · resets Sunday 23:59 IST`}
-        </p>
-      </section>
-
-      <main className="mx-auto max-w-6xl space-y-8 px-4 pt-6">
-        {/* View tabs + admin toolbar */}
-        <div className="flex flex-col gap-3 border-b border-text-primary lg:flex-row lg:items-end lg:justify-between">
-          <nav aria-label="Leaderboard views" className="-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none]">
+      {/* Bronze band: page title, week status, view tabs */}
+      <section className="bg-accent text-white">
+        <div className="mx-auto max-w-6xl px-4 pb-4 pt-6">
+          <h1 className="text-2xl font-semibold md:text-3xl">CDC Support Scoreboard</h1>
+          <p className="mt-1 text-sm">
+            {isReopened && currentWeek
+              ? `Week ${currentWeek.id.replace('w-', '')} reopened for adjustments`
+              : `${currentWeek ? `Week ${currentWeek.id.replace('w-', '')}` : 'This week'} · resets Sunday 23:59 IST`}
+          </p>
+          <nav aria-label="Leaderboard views" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             {TABS.map((t) => {
               const active = activeTab === t.id;
               return (
@@ -142,65 +135,60 @@ export function LeaderboardPage() {
                   onClick={() => handleTabChange(t.id)}
                   aria-pressed={active}
                   className={cn(
-                    'relative min-h-11 shrink-0 whitespace-nowrap px-3 text-sm',
-                    active ? 'font-semibold text-text-primary' : 'text-text-muted hover:text-text-primary',
+                    'min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors',
+                    active ? 'bg-white text-accent' : 'border border-white/70 text-white hover:bg-white/10',
                   )}
                 >
                   {t.label}
-                  {active && (
-                    <motion.span
-                      layoutId="rb-tab"
-                      transition={spring}
-                      className="absolute -bottom-px left-3 right-3 h-0.5 bg-accent"
-                    />
-                  )}
                 </button>
               );
             })}
           </nav>
-
-          {/* Admin Action Bar (Role === Admin only) */}
-          {user.role === 'admin' && (
-            <div className="-mx-4 flex overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:mx-0 lg:px-0">
-              <button onClick={() => handleOpenAward()} className="rb-btn rb-btn-primary">
-                Award Points
-              </button>
-              <button onClick={() => setIsBulkAwardOpen(true)} className="rb-btn">
-                Bulk Award
-              </button>
-              <button onClick={() => setIsAddMemberOpen(true)} className="rb-btn">
-                Add Member
-              </button>
-              <button onClick={() => setIsAuditLogOpen(true)} className="rb-btn">
-                Audit Log
-              </button>
-              <button onClick={() => setIsRewardsOpen(true)} className="rb-btn">
-                Rewards
-              </button>
-
-              {/* Finalize the open week; reopen the newest closed one for late adjustments */}
-              {currentWeek?.status === 'open' && (
-                <button
-                  onClick={() => setIsCloseConfirmOpen(true)}
-                  className="rb-btn text-text-muted"
-                  title={isReopened ? 'Re-close the reopened week' : 'Test scheduled week finalization job'}
-                >
-                  {isReopened ? 'Re-close Week' : 'Finalize Week'}
-                </button>
-              )}
-              {!isReopened && lastClosed && (
-                <button
-                  onClick={handleReopenWeek}
-                  disabled={reopenWeekMutation.isPending}
-                  className="rb-btn font-semibold"
-                  title={`Reopen Week ${lastClosed.id.replace('w-', '')} for late adjustments`}
-                >
-                  Reopen Week {lastClosed.id.replace('w-', '')}
-                </button>
-              )}
-            </div>
-          )}
         </div>
+      </section>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8">
+        {/* Admin Action Bar (Role === Admin only) */}
+        {user.role === 'admin' && (
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            <button onClick={() => handleOpenAward()} className="rb-btn rb-btn-primary">
+              Award Points
+            </button>
+            <button onClick={() => setIsBulkAwardOpen(true)} className="rb-btn">
+              Bulk Award
+            </button>
+            <button onClick={() => setIsAddMemberOpen(true)} className="rb-btn">
+              Add Member
+            </button>
+            <button onClick={() => setIsAuditLogOpen(true)} className="rb-btn">
+              Audit Log
+            </button>
+            <button onClick={() => setIsRewardsOpen(true)} className="rb-btn">
+              Rewards
+            </button>
+
+            {/* Finalize the open week; reopen the newest closed one for late adjustments */}
+            {currentWeek?.status === 'open' && (
+              <button
+                onClick={() => setIsCloseConfirmOpen(true)}
+                className="rb-btn"
+                title={isReopened ? 'Re-close the reopened week' : 'Test scheduled week finalization job'}
+              >
+                {isReopened ? 'Re-close Week' : 'Finalize Week'}
+              </button>
+            )}
+            {!isReopened && lastClosed && (
+              <button
+                onClick={handleReopenWeek}
+                disabled={reopenWeekMutation.isPending}
+                className="rb-btn"
+                title={`Reopen Week ${lastClosed.id.replace('w-', '')} for late adjustments`}
+              >
+                Reopen Week {lastClosed.id.replace('w-', '')}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Content Area */}
         {activeTab === 'hall-of-fame' ? (
@@ -208,10 +196,10 @@ export function LeaderboardPage() {
         ) : activeTab === 'upcoming' ? (
           <UpcomingTab isAdmin={isAdmin} />
         ) : (
-          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-4 lg:gap-8">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-4">
             {/* Standings ledger */}
-            <div className="lg:col-span-3">
-              <h2 className="rb-serif pb-4 text-2xl md:text-3xl">
+            <div className="rb-card p-4 md:p-6 lg:col-span-3">
+              <h2 className="rb-heading pb-4 text-2xl md:text-3xl">
                 {activeTab === 'weekly' ? 'Current Weekly Standings' : 'All-Time Champions'}
               </h2>
 
@@ -225,8 +213,8 @@ export function LeaderboardPage() {
 
                 <Podium entries={entries} isLoading={isLoading} />
 
-                <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-text-primary pt-3">
-                  <h3 className="text-sm font-semibold uppercase tracking-[0.12em]">
+                <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-border pt-3">
+                  <h3 className="rb-heading text-sm uppercase tracking-[0.12em]">
                     Ranked Members <span className="rb-num">({splitPodium(entries).rest.length})</span>
                   </h3>
                   <p className="text-[11px] text-text-muted">
@@ -244,11 +232,11 @@ export function LeaderboardPage() {
             </div>
 
             {/* Activity feed & rewards */}
-            <aside className="space-y-10 lg:border-l lg:border-border lg:pl-6">
+            <aside className="rb-card space-y-10 p-4 md:p-6">
               {isAdmin && <ActivityFeed />}
 
               <section>
-                <h4 className="rb-serif border-b border-text-primary pb-2 text-lg">Weekly Rewards</h4>
+                <h4 className="rb-heading border-b border-border pb-2 text-lg">Weekly Rewards</h4>
                 <ul>
                   {rewardTiers.map((t) => (
                     <li key={t.place} className="flex items-baseline justify-between gap-3 border-b border-border py-2.5 text-xs">
@@ -267,6 +255,33 @@ export function LeaderboardPage() {
           </div>
         )}
       </main>
+
+      <footer className="mt-12">
+        <div className="bg-[#F7F7F7]">
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2">
+            <div>
+              <p className="rb-heading">CDC IITJ</p>
+              <p className="mt-2 text-sm text-text-muted">Career Development Cell, IIT Jodhpur</p>
+            </div>
+            <div>
+              <p className="rb-heading">Quick links</p>
+              <ul className="mt-2 space-y-1 text-sm">
+                <li>
+                  <a href="https://spc.iitj.ac.in/" target="_blank" rel="noreferrer" className="text-text-muted hover:text-accent">
+                    SPC IIT Jodhpur
+                  </a>
+                </li>
+                <li>
+                  <a href="https://placements-26.pages.dev/" target="_blank" rel="noreferrer" className="text-text-muted hover:text-accent">
+                    Placement calendar
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div className="bg-[#232323] py-3 text-center text-xs text-white">© CDC, IIT Jodhpur 2026</div>
+      </footer>
 
       {/* Admin Modals */}
       {user.role === 'admin' && (

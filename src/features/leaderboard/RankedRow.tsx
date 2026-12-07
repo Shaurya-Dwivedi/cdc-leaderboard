@@ -21,9 +21,9 @@ interface RankedRowProps {
 }
 
 const RANK_SIZE = {
-  1: 'text-[2.75rem] sm:text-[3.5rem] text-accent',
-  2: 'text-[2.25rem] sm:text-[2.75rem]',
-  3: 'text-[2.25rem] sm:text-[2.75rem]',
+  1: 'text-[2.75rem] sm:text-[3.5rem] text-gold',
+  2: 'text-[2.25rem] sm:text-[2.75rem] text-silver',
+  3: 'text-[2.25rem] sm:text-[2.75rem] text-bronze',
 };
 const NAME_SIZE = { 1: 'text-2xl sm:text-3xl', 2: 'text-xl sm:text-2xl', 3: 'text-xl sm:text-2xl' };
 const POINTS_SIZE = { 1: 'text-xl sm:text-2xl', 2: 'text-lg sm:text-xl', 3: 'text-lg sm:text-xl' };
@@ -51,7 +51,7 @@ export function RankedRow({
       <span
         className={cn(
           'truncate',
-          place ? cn('rb-serif', NAME_SIZE[place]) : 'text-[15px]',
+          place ? cn('rb-heading', NAME_SIZE[place]) : 'text-[15px]',
           isCurrentUser ? 'font-semibold' : !place && 'font-medium',
         )}
       >

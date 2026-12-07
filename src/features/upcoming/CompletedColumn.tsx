@@ -10,13 +10,13 @@ export function CompletedColumn({ assignments }: { assignments: Assignment[] }) 
   const groups = completedGroups(assignments);
   return (
     <aside>
-      <h2 className="rb-serif border-b border-text-primary pb-2 text-xl">Completed</h2>
+      <h2 className="rb-heading border-b border-border pb-2 text-xl">Completed</h2>
       {groups.length === 0 && (
         <p className="mt-3 text-sm text-text-muted">Nothing completed in the last 14 days</p>
       )}
       <ul className="mt-3 space-y-3">
         {groups.map((g) => (
-          <li key={g.opportunityId} className="border border-border p-3">
+          <li key={g.opportunityId} className="rb-card p-4">
             <p className="font-semibold">{g.title}</p>
             <p className="text-xs text-text-muted">{new Date(g.endsAt).toLocaleDateString()}</p>
             <ul className="mt-2 space-y-1 text-xs">
@@ -26,7 +26,7 @@ export function CompletedColumn({ assignments }: { assignments: Assignment[] }) 
                   {state(a) === 'Awarded' && (
                     <button type="button" disabled={revert.isPending}
                       onClick={() => revert.mutate(a.awardEntryId!)}
-                      className="border border-border px-2 py-0.5 cursor-pointer">
+                      className="rounded-full border border-accent px-2.5 py-0.5 text-accent hover:bg-accent hover:text-white disabled:opacity-50 cursor-pointer">
                       Revert
                     </button>
                   )}

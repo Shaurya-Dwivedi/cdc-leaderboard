@@ -53,7 +53,7 @@ export function AdminLoginModal({ open, onClose }: { open: boolean; onClose: () 
         <button
           type="submit"
           disabled={busy}
-          className="w-full px-4 py-2 text-xs font-bold bg-accent hover:bg-accent-hover text-white rounded-lg disabled:opacity-50"
+          className="w-full px-4 py-2 text-xs font-bold bg-accent hover:bg-accent-hover text-white rounded-full disabled:opacity-50"
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
