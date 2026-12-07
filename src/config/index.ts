@@ -6,6 +6,8 @@ export const CONFIG = {
 
   POLL_INTERVAL_MS: 30_000,
 
+  OPPORTUNITIES_CSV_URL: 'https://placements-26.pages.dev/events.csv',
+
   /** Confirm dialog threshold for point adjustments */
   LARGE_ADJUSTMENT_THRESHOLD: 100,
 
@@ -27,6 +29,7 @@ export const CONFIG = {
     'Mentoring',
     'Bug Fix',
     'Customer Feedback',
+    'Opportunity',
     'Other',
   ] as const,
 

@@ -16,6 +16,9 @@ import type {
   ActivityEntry,
   Member,
   WeekWithWinners,
+  Assignment,
+  AssignMemberInput,
+  OpportunitySnapshot,
 } from '../types';
 import { computeRankingsFromTotals, computeDeltas, type MemberTotal } from '../lib/ranking';
 
@@ -43,6 +46,25 @@ function mapWeek(w: any): Week {
     endAt: w.end_at,
     status: w.status,
     closedAt: w.closed_at,
+  };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapAssignment(a: any): Assignment {
+  return {
+    id: a.id,
+    opportunityId: a.opportunity_id,
+    memberId: a.member_id,
+    memberName: a.member_name,
+    points: a.points,
+    title: a.title,
+    endsAt: a.ends_at,
+    cancelled: a.cancelled,
+    status: a.status,
+    awardEntryId: a.award_entry_id ?? undefined,
+    reverted: a.reverted,
+    createdBy: a.created_by,
+    createdAt: a.created_at,
   };
 }
 
@@ -326,5 +348,45 @@ export class SupabaseApiClient implements ApiClient {
     if (error) throw new Error(error.message);
 
     return mapWeek(data);
+  }
+
+  async getAssignments(): Promise<Assignment[]> {
+    const { data, error } = await this.supabase.from('opportunity_assignments_view').select('*');
+    if (error) throw new Error(error.message);
+    return (data || []).map(mapAssignment);
+  }
+
+  async assignMember(input: AssignMemberInput): Promise<Assignment> {
+    const { data, error } = await this.supabase.rpc('assign_member', {
+      p_opportunity_id: input.opportunityId,
+      p_member_id: input.memberId,
+      p_points: input.points,
+      p_title: input.title,
+      p_ends_at: input.endsAt,
+    });
+    if (error) throw new Error(error.message);
+    return mapAssignment(data);
+  }
+
+  async unassign(assignmentId: string): Promise<void> {
+    const { error } = await this.supabase.rpc('unassign_member', { p_id: assignmentId });
+    if (error) throw new Error(error.message);
+  }
+
+  async syncOpportunities(items: OpportunitySnapshot[]): Promise<void> {
+    const { error } = await this.supabase.rpc('sync_opportunities', {
+      p_items: items.map((i) => ({
+        opportunity_id: i.opportunityId,
+        title: i.title,
+        ends_at: i.endsAt,
+        cancelled: i.cancelled,
+      })),
+    });
+    if (error) throw new Error(error.message);
+  }
+
+  async completeOpportunity(opportunityId: string): Promise<void> {
+    const { error } = await this.supabase.rpc('complete_opportunity', { p_opportunity_id: opportunityId });
+    if (error) throw new Error(error.message);
   }
 }

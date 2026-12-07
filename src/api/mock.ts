@@ -16,6 +16,9 @@ import type {
   Member,
   WeekWithWinners,
   WeeklyResult,
+  Assignment,
+  AssignMemberInput,
+  OpportunitySnapshot,
 } from '../types';
 import {
   SEED_MEMBERS,
@@ -33,6 +36,8 @@ let weeks: Week[] = [...SEED_WEEKS];
 let pointEntries: PointEntry[] = [...SEED_POINT_ENTRIES];
 let rewards: Reward[] = [...SEED_REWARDS];
 let weeklyResults: WeeklyResult[] = [];
+type StoredAssignment = Omit<Assignment, 'memberName' | 'reverted'>;
+let assignments: StoredAssignment[] = [];
 let rewardTiers: RewardTier[] = Object.entries(CONFIG.REWARDS).map(([place, r]) => ({ place: Number(place), label: r.label }));
 
 // Persist mock state across refreshes. Bump the key if seed data or shapes change.
@@ -48,6 +53,7 @@ try {
     if (open && new Date(open.endAt).getTime() > Date.now()) {
       ({ weeks, pointEntries, rewards, weeklyResults } = state);
       if (state.members) members = state.members;
+      assignments = state.assignments ?? [];
       if (state.rewardTiers) rewardTiers = state.rewardTiers;
     }
   }
@@ -57,7 +63,7 @@ try {
 
 function persist() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ members, rewardTiers, weeks, pointEntries, rewards, weeklyResults }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ members, rewardTiers, weeks, pointEntries, rewards, weeklyResults, assignments }));
   } catch {
     // storage full or blocked: state just won't survive a refresh
   }
@@ -67,6 +73,36 @@ function persist() {
 export function resetMockState() {
   localStorage.removeItem(STORAGE_KEY);
   location.reload();
+}
+
+function awardRow(row: StoredAssignment, open: Week) {
+  const entry: PointEntry = {
+    id: `pe-${generateId()}`,
+    memberId: row.memberId,
+    weekId: open.id,
+    delta: row.points,
+    reasonCategory: 'Opportunity',
+    note: row.title,
+    createdBy: row.createdBy,
+    createdAt: new Date().toISOString(),
+  };
+  pointEntries.push(entry);
+  row.status = 'awarded';
+  row.awardEntryId = entry.id;
+}
+
+/** Lazily awards assignments whose event has ended (the mock has no scheduler). Synchronous, so concurrent reads can't double-award. */
+function awardDue(now = Date.now()): boolean {
+  const open = weeks.find((w) => w.status === 'open');
+  if (!open) return false;
+  let changed = false;
+  for (const row of assignments) {
+    if (row.status === 'pending' && !row.cancelled && Date.parse(row.endsAt) <= now) {
+      awardRow(row, open);
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 // Rate limiting tracker for admin writes
@@ -110,6 +146,10 @@ export class MockApiClient implements ApiClient {
       'markRewardDelivered',
       'closeWeek',
       'reopenWeek',
+      'assignMember',
+      'unassign',
+      'syncOpportunities',
+      'completeOpportunity',
     ] as const) {
       const original = this[name].bind(this) as (...a: unknown[]) => Promise<unknown>;
       this[name] = (async (...args: unknown[]) => {
@@ -175,6 +215,7 @@ export class MockApiClient implements ApiClient {
   }
 
   async getLeaderboard(scope: LeaderboardScope, weekId?: string): Promise<LeaderboardEntry[]> {
+    if (awardDue()) persist();
     await simulateLatency(100, 220);
 
     const openWeek = weeks.find((w) => w.status === 'open') || weeks[weeks.length - 1];
@@ -349,6 +390,7 @@ export class MockApiClient implements ApiClient {
   }
 
   async getAuditLog(filters?: AuditLogFilters): Promise<PointEntry[]> {
+    if (awardDue()) persist();
     await simulateLatency(80, 180);
 
     let entries = [...pointEntries];
@@ -373,6 +415,7 @@ export class MockApiClient implements ApiClient {
   }
 
   async getActivity(): Promise<ActivityEntry[]> {
+    if (awardDue()) persist();
     await simulateLatency(60, 140);
 
     const memberMap = new Map(members.map((m) => [m.id, m]));
@@ -549,6 +592,77 @@ export class MockApiClient implements ApiClient {
     });
 
     return { ...week };
+  }
+
+  async getAssignments(): Promise<Assignment[]> {
+    if (awardDue()) persist();
+    await simulateLatency(60, 140);
+    const names = new Map(members.map((m) => [m.id, m.name]));
+    return assignments.map((a) => ({
+      ...a,
+      memberName: names.get(a.memberId) ?? 'Member',
+      reverted: !!a.awardEntryId && pointEntries.some((e) => e.revertsId === a.awardEntryId),
+    }));
+  }
+
+  async assignMember(input: AssignMemberInput): Promise<Assignment> {
+    checkRateLimit();
+    await simulateLatency(100, 200);
+    const member = members.find((m) => m.id === input.memberId);
+    if (!member) throw new Error('Member not found');
+    if (!Number.isInteger(input.points) || input.points <= 0) throw new Error('Points must be a positive integer');
+    if (input.memberId === currentAdminId) {
+      throw new Error('Admins are not permitted to award points to themselves');
+    }
+    if (assignments.some((a) => a.opportunityId === input.opportunityId && a.memberId === input.memberId)) {
+      throw new Error('Member is already assigned to this opportunity');
+    }
+    const row: StoredAssignment = {
+      id: `as-${generateId()}`,
+      opportunityId: input.opportunityId,
+      memberId: input.memberId,
+      points: input.points,
+      title: input.title,
+      endsAt: input.endsAt,
+      cancelled: false,
+      status: 'pending',
+      createdBy: currentAdminId,
+      createdAt: new Date().toISOString(),
+    };
+    assignments.push(row);
+    return { ...row, memberName: member.name, reverted: false };
+  }
+
+  async unassign(assignmentId: string): Promise<void> {
+    checkRateLimit();
+    await simulateLatency(100, 200);
+    const row = assignments.find((a) => a.id === assignmentId);
+    if (!row) throw new Error('Assignment not found');
+    if (row.status === 'awarded') throw new Error('Assignment already awarded; revert it instead');
+    assignments = assignments.filter((a) => a !== row);
+  }
+
+  async syncOpportunities(items: OpportunitySnapshot[]): Promise<void> {
+    await simulateLatency(50, 120);
+    for (const item of items) {
+      for (const row of assignments) {
+        if (row.status === 'pending' && row.opportunityId === item.opportunityId) {
+          row.title = item.title;
+          row.endsAt = item.endsAt;
+          row.cancelled = item.cancelled;
+        }
+      }
+    }
+  }
+
+  async completeOpportunity(opportunityId: string): Promise<void> {
+    checkRateLimit();
+    await simulateLatency(100, 200);
+    const open = weeks.find((w) => w.status === 'open');
+    if (!open) throw new Error('No open week. Reopen a week first.');
+    for (const row of assignments) {
+      if (row.opportunityId === opportunityId && row.status === 'pending' && !row.cancelled) awardRow(row, open);
+    }
   }
 }
 
