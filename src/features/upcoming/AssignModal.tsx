@@ -29,7 +29,12 @@ export function AssignModal({ opportunity, onClose }: { opportunity: Opportunity
   async function submit() {
     if (!opportunity || !valid) return;
     try {
-      const id = memberId === NEW ? (await addMember.mutateAsync(name.trim())).id : memberId;
+      let id = memberId;
+      if (memberId === NEW) {
+        id = (await addMember.mutateAsync(name.trim())).id;
+        setMemberId(id); // retry after an assign failure reuses this member
+        setName('');
+      }
       await assign.mutateAsync({
         opportunityId: opportunity.id, memberId: id, points, title: opportunity.title, endsAt: opportunity.endsAt,
       });

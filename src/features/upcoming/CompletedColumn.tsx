@@ -5,7 +5,7 @@ import type { Assignment } from '../../types';
 const state = (a: Assignment) =>
   a.cancelled ? 'Cancelled' : a.reverted ? 'Reverted' : a.status === 'awarded' ? 'Awarded' : 'Pending';
 
-export function CompletedColumn({ assignments, isAdmin }: { assignments: Assignment[]; isAdmin: boolean }) {
+export function CompletedColumn({ assignments }: { assignments: Assignment[] }) {
   const revert = useRevertEntry();
   const groups = completedGroups(assignments);
   return (
@@ -23,7 +23,7 @@ export function CompletedColumn({ assignments, isAdmin }: { assignments: Assignm
               {g.rows.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-2">
                   <span>{a.memberName} · {a.points} pts · {state(a)}</span>
-                  {isAdmin && state(a) === 'Awarded' && (
+                  {state(a) === 'Awarded' && (
                     <button type="button" disabled={revert.isPending}
                       onClick={() => revert.mutate(a.awardEntryId!)}
                       className="border border-border px-2 py-0.5 cursor-pointer">

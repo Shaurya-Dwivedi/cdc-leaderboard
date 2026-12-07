@@ -154,7 +154,7 @@ export function staleSnapshots(assignments: Assignment[], opps: Opportunity[]): 
     const o = byId.get(a.opportunityId);
     if (a.status !== 'pending' || !o) continue;
     const cancelled = o.status === 'cancelled';
-    if (a.title !== o.title || a.endsAt !== o.endsAt || a.cancelled !== cancelled) {
+    if (a.title !== o.title || Date.parse(a.endsAt) !== Date.parse(o.endsAt) || a.cancelled !== cancelled) {
       out.set(o.id, { opportunityId: o.id, title: o.title, endsAt: o.endsAt, cancelled });
     }
   }
@@ -173,7 +173,7 @@ export function completedGroups(assignments: Assignment[], now: number = Date.no
     g.rows.push(a);
     groups.set(a.opportunityId, g);
   }
-  return [...groups.values()].sort((a, b) => b.endsAt.localeCompare(a.endsAt));
+  return [...groups.values()].sort((a, b) => Date.parse(b.endsAt) - Date.parse(a.endsAt));
 }
 
 export function dayLabel(date: string, now: number = Date.now()): string {

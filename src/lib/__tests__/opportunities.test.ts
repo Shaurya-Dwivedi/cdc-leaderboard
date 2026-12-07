@@ -93,6 +93,7 @@ describe('staleSnapshots', () => {
     ]);
     expect(staleSnapshots([asg({ endsAt: '2026-12-01T00:00:00.000Z', status: 'awarded' })], opp)).toEqual([]);
     expect(staleSnapshots([asg({})], opp)).toEqual([]);
+    expect(staleSnapshots([asg({ endsAt: '2026-12-08T11:30:00+00:00' })], opp)).toEqual([]);
   });
   it('ignores opportunities missing from the CSV', () => {
     expect(staleSnapshots([asg({ opportunityId: 'gone' })], opp)).toEqual([]);

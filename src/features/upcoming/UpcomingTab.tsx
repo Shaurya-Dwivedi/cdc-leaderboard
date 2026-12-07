@@ -35,7 +35,7 @@ export function UpcomingTab({ isAdmin }: { isAdmin: boolean }) {
   for (const o of opportunities) groups.set(o.date, [...(groups.get(o.date) ?? []), o]);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+    <div className={isAdmin ? 'grid gap-8 lg:grid-cols-[1fr_320px]' : undefined}>
       <div className="space-y-8">
         {offline && <p className="text-xs text-text-muted">Offline – showing last loaded data</p>}
         {groups.size === 0 && <EmptyState icon={<CalendarX className="h-8 w-8" />} title="No upcoming processes" />}
@@ -64,7 +64,7 @@ export function UpcomingTab({ isAdmin }: { isAdmin: boolean }) {
           </section>
         ))}
       </div>
-      <CompletedColumn assignments={assignments} isAdmin={isAdmin} />
+      {isAdmin && <CompletedColumn assignments={assignments} />}
       {isAdmin && <AssignModal opportunity={assigning} onClose={() => setAssigning(null)} />}
     </div>
   );
