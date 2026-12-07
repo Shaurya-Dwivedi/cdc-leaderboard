@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseOpportunities, formatTimeRange, dayLabel } from '../opportunities';
+import { parseOpportunities, formatTimeRange, dayLabel, staleSnapshots, completedGroups } from '../opportunities';
+import type { Assignment } from '../../types';
 
 const now = Date.parse('2026-12-07T06:30:00Z'); // 12:00 IST Monday
 const head = 'date,company,domain,process,start,end,venue,mode,eligibility,status,notes,time_updated,id';
@@ -75,5 +76,42 @@ describe('formatting', () => {
     expect(dayLabel('2026-12-07', now)).toBe('Today');
     expect(dayLabel('2026-12-08', now)).toBe('Tomorrow');
     expect(dayLabel('2026-12-10', now)).toBe('Thu, 10 Dec');
+  });
+});
+
+const asg = (o: Partial<Assignment>): Assignment => ({
+  id: 'a', opportunityId: 'o1', memberId: 'm', memberName: 'M', points: 10, title: 'Acme · OA',
+  endsAt: '2026-12-08T11:30:00.000Z', cancelled: false, status: 'pending', reverted: false,
+  createdBy: 'x', createdAt: '', ...o,
+});
+
+describe('staleSnapshots', () => {
+  const opp = parse(row({ id: 'o1', start: '09:30', end: '17:00' }));
+  it('returns only pending rows whose CSV data changed', () => {
+    expect(staleSnapshots([asg({ endsAt: '2026-12-08T10:00:00.000Z' }), asg({ id: 'b' })], opp)).toEqual([
+      { opportunityId: 'o1', title: 'Acme · OA', endsAt: '2026-12-08T11:30:00.000Z', cancelled: false },
+    ]);
+    expect(staleSnapshots([asg({ endsAt: '2026-12-01T00:00:00.000Z', status: 'awarded' })], opp)).toEqual([]);
+    expect(staleSnapshots([asg({})], opp)).toEqual([]);
+  });
+  it('ignores opportunities missing from the CSV', () => {
+    expect(staleSnapshots([asg({ opportunityId: 'gone' })], opp)).toEqual([]);
+  });
+});
+
+describe('completedGroups', () => {
+  const day = 86_400_000;
+  const iso = (ms: number) => new Date(now + ms).toISOString();
+  it('keeps last 14 days of ended or awarded rows', () => {
+    const g = completedGroups([
+      asg({ id: '1', opportunityId: 'a', endsAt: iso(-2 * day) }),
+      asg({ id: '2', opportunityId: 'a', endsAt: iso(-2 * day) }),
+      asg({ id: '3', opportunityId: 'old', endsAt: iso(-15 * day) }),
+      asg({ id: '4', opportunityId: 'fut', endsAt: iso(day), status: 'awarded' }),
+      asg({ id: '5', opportunityId: 'pend', endsAt: iso(day) }),
+      asg({ id: '6', opportunityId: 'b', endsAt: iso(-5 * day) }),
+    ], now);
+    expect(g.map((x) => x.opportunityId)).toEqual(['fut', 'a', 'b']);
+    expect(g[1].rows.map((r) => r.id)).toEqual(['1', '2']);
   });
 });

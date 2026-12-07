@@ -1,3 +1,5 @@
+import type { Assignment, OpportunitySnapshot } from '../types';
+
 // Parses the placements calendar CSV (ported from placements-26 app.js). All times are IST.
 export type OpportunityStatus = 'confirmed' | 'tentative' | 'cancelled' | 'rescheduled';
 
@@ -142,6 +144,36 @@ export function formatTimeRange(o: Pick<Opportunity, 'startMin' | 'endMin'>): st
   if (o.endMin == null) return `From ${fmt(o.startMin)}`;
   if (o.endMin === o.startMin) return fmt(o.startMin);
   return `${fmt(o.startMin)} – ${fmt(o.endMin)}`;
+}
+
+// Pending assignments whose stored snapshot differs from the CSV. Opportunities gone from the CSV are skipped.
+export function staleSnapshots(assignments: Assignment[], opps: Opportunity[]): OpportunitySnapshot[] {
+  const byId = new Map(opps.map((o) => [o.id, o]));
+  const out = new Map<string, OpportunitySnapshot>();
+  for (const a of assignments) {
+    const o = byId.get(a.opportunityId);
+    if (a.status !== 'pending' || !o) continue;
+    const cancelled = o.status === 'cancelled';
+    if (a.title !== o.title || a.endsAt !== o.endsAt || a.cancelled !== cancelled) {
+      out.set(o.id, { opportunityId: o.id, title: o.title, endsAt: o.endsAt, cancelled });
+    }
+  }
+  return [...out.values()];
+}
+
+export interface CompletedGroup { opportunityId: string; title: string; endsAt: string; rows: Assignment[] }
+
+export function completedGroups(assignments: Assignment[], now: number = Date.now(), days = 14): CompletedGroup[] {
+  const cutoff = now - days * 86_400_000;
+  const groups = new Map<string, CompletedGroup>();
+  for (const a of assignments) {
+    const end = Date.parse(a.endsAt);
+    if (end < cutoff || (end > now && a.status !== 'awarded')) continue;
+    const g = groups.get(a.opportunityId) ?? { opportunityId: a.opportunityId, title: a.title, endsAt: a.endsAt, rows: [] };
+    g.rows.push(a);
+    groups.set(a.opportunityId, g);
+  }
+  return [...groups.values()].sort((a, b) => b.endsAt.localeCompare(a.endsAt));
 }
 
 export function dayLabel(date: string, now: number = Date.now()): string {

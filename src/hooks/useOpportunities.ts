@@ -38,5 +38,5 @@ export function useOpportunities() {
     try { return parseOpportunities(data.text); } catch { return []; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, dataUpdatedAt]);
-  return { opportunities, isLoading, offline: data?.offline ?? false };
+  return { opportunities, isLoading, offline: data?.offline ?? false, dataUpdatedAt };
 }
