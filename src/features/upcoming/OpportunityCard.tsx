@@ -30,7 +30,7 @@ function Logo({ company, url }: { company: string; url: string | null }) {
 }
 
 export function OpportunityCard({ opportunity: o, assignments, actions, chipAction }: Props) {
-  const mine = assignments.filter((a) => a.opportunityId === o.id);
+  const mine = assignments.filter((a) => a.opportunityId === o.id && !a.reverted);
   return (
     <li className={cn('rb-card p-4', o.status === 'tentative' && 'border-dashed border-text-muted')}>
       <div className="flex items-start gap-3">

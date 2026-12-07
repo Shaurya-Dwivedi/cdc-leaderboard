@@ -101,3 +101,15 @@ it('awards into the week open at award time', async () => {
   const [entry] = await awardsFor('m-4');
   expect(entry.weekId).toBe((await api.getCurrentWeek()).week.id);
 });
+
+it('awards into the latest open week while an older week is reopened', async () => {
+  const weeks = await api.getWeeks();
+  const old = weeks.find((w) => w.status === 'closed')!;
+  const current = (await api.getCurrentWeek()).week;
+  expect(old).toBeTruthy();
+  await api.reopenWeek(old.id, 'late edit');
+  await api.assignMember({ opportunityId: 'o9', memberId: 'm-4', points: 7, title: 'Late', endsAt: past() });
+  await api.getAssignments();
+  const award = (await awardsFor('m-4')).find((e) => e.note === 'Late')!;
+  expect(award.weekId).toBe(current.id);
+});

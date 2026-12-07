@@ -365,7 +365,11 @@ export class SupabaseApiClient implements ApiClient {
       p_ends_at: input.endsAt,
     });
     if (error) throw new Error(error.message);
-    return mapAssignment(data);
+    // The RPC returns the bare table row; re-read from the view for memberName/reverted.
+    const { data: row, error: e2 } = await this.supabase
+      .from('opportunity_assignments_view').select('*').eq('id', data.id).single();
+    if (e2) throw new Error(e2.message);
+    return mapAssignment(row);
   }
 
   async unassign(assignmentId: string): Promise<void> {

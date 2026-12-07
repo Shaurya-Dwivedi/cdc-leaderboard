@@ -497,7 +497,8 @@ begin
   if not found or v_row.status <> 'pending' or v_row.cancelled then
     return;
   end if;
-  select id into v_week from weeks where status = 'open' order by start_at limit 1;
+  -- Latest open week: while an old week is reopened, awards still land in the current one.
+  select id into v_week from weeks where status = 'open' order by start_at desc limit 1;
   if v_week is null then
     return; -- stays pending until a week is open
   end if;
@@ -567,14 +568,15 @@ $$;
 
 create or replace function complete_opportunity(p_opportunity_id text) returns void
 language plpgsql security definer set search_path = public as $$
-declare v_id text;
+declare v_id text; v_week text; v_end timestamptz;
 begin
   perform require_admin();
-  if not exists (select 1 from weeks where status = 'open') then
+  select id, end_at into v_week, v_end from weeks where status = 'open' order by start_at desc limit 1;
+  if v_week is null then
     raise exception 'No open week. Reopen a week first.';
   end if;
-  if exists (select 1 from weeks w where w.status = 'open' and w.end_at <= now()
-             and not exists (select 1 from weeks n where n.start_at > w.start_at)) then
+  if v_end <= now()
+     and not exists (select 1 from weeks n where n.start_at > (select start_at from weeks where id = v_week)) then
     raise exception 'This week has ended and is closing. Try again in a minute.';
   end if;
   for v_id in

@@ -75,6 +75,10 @@ export function resetMockState() {
   location.reload();
 }
 
+/** Latest open week: while an old week is reopened, awards still land in the current one. */
+const latestOpenWeek = () =>
+  weeks.filter((w) => w.status === 'open').sort((a, b) => Date.parse(b.startAt) - Date.parse(a.startAt))[0];
+
 function awardRow(row: StoredAssignment, open: Week) {
   const entry: PointEntry = {
     id: `pe-${generateId()}`,
@@ -93,7 +97,7 @@ function awardRow(row: StoredAssignment, open: Week) {
 
 /** Lazily awards assignments whose event has ended (the mock has no scheduler). Synchronous, so concurrent reads can't double-award. */
 function awardDue(now = Date.now()): boolean {
-  const open = weeks.find((w) => w.status === 'open');
+  const open = latestOpenWeek();
   if (!open) return false;
   let changed = false;
   for (const row of assignments) {
@@ -658,7 +662,7 @@ export class MockApiClient implements ApiClient {
   async completeOpportunity(opportunityId: string): Promise<void> {
     checkRateLimit();
     await simulateLatency(100, 200);
-    const open = weeks.find((w) => w.status === 'open');
+    const open = latestOpenWeek();
     if (!open) throw new Error('No open week. Reopen a week first.');
     for (const row of assignments) {
       if (row.opportunityId === opportunityId && row.status === 'pending' && !row.cancelled) awardRow(row, open);

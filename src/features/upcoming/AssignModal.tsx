@@ -20,7 +20,7 @@ export function AssignModal({ opportunity, onClose }: { opportunity: Opportunity
   const mine = assignments.filter((a) => a.opportunityId === opportunity?.id);
   const taken = new Set(mine.map((a) => a.memberId));
   const available = members.filter((m) => !taken.has(m.id));
-  const hasPending = mine.some((a) => a.status === 'pending');
+  const hasPending = mine.some((a) => a.status === 'pending' && !a.cancelled);
   const busy = assign.isPending || addMember.isPending;
   const valid = points >= 1 && (memberId === NEW ? name.trim() !== '' : memberId !== '');
 

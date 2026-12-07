@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CalendarX } from 'lucide-react';
 import { useOpportunities } from '../../hooks/useOpportunities';
 import { useAssignments, useSyncOpportunities, useUnassign } from '../../hooks/useAssignments';
@@ -14,10 +14,12 @@ export function UpcomingTab({ isAdmin }: { isAdmin: boolean }) {
   const unassign = useUnassign();
   const sync = useSyncOpportunities();
   const [assigning, setAssigning] = useState<Opportunity | null>(null);
+  const syncedFor = useRef(0);
 
   // Once per data change: push CSV changes (time, title, cancellation) into pending assignments.
   useEffect(() => {
-    if (!isAdmin || !oppUpdated || !asgUpdated) return;
+    if (!isAdmin || !oppUpdated || !asgUpdated || syncedFor.current === oppUpdated) return;
+    syncedFor.current = oppUpdated; // one attempt per opportunities update, even if it fails
     const stale = staleSnapshots(assignments, opportunities);
     if (stale.length) sync.mutate(stale);
     // eslint-disable-next-line react-hooks/exhaustive-deps
