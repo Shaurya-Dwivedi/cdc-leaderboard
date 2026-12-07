@@ -97,6 +97,30 @@ create table if not exists reward_tiers (
   label text not null
 );
 
+-- 10. Opportunity Assignments (points auto-awarded when the opportunity ends)
+create table if not exists opportunity_assignments (
+  id text primary key default ('oa-' || replace(uuid_generate_v4()::text, '-', '')),
+  opportunity_id text not null,
+  member_id text not null references members(id) on delete cascade,
+  points integer not null check (points > 0),
+  title text not null,
+  ends_at timestamptz not null,
+  cancelled boolean not null default false,
+  status text not null default 'pending' check (status in ('pending', 'awarded')),
+  award_entry_id text references point_entries(id),
+  created_by text not null references members(id),
+  created_at timestamptz default now(),
+  unique (opportunity_id, member_id),
+  check (member_id != created_by)
+);
+
+create or replace view opportunity_assignments_view with (security_invoker = true) as
+  select a.*, m.name as member_name,
+         exists (select 1 from point_entries r where r.reverts_id = a.award_entry_id) as reverted
+  from opportunity_assignments a
+  join members m on m.id = a.member_id;
+grant select on opportunity_assignments_view to anon, authenticated;
+
 -- ==============================================================================
 -- UPGRADE OLDER INSTALLS (no-ops on a fresh database)
 -- "create table if not exists" skips tables from the original schema, so bring them up to date.
@@ -127,6 +151,7 @@ alter table weekly_results enable row level security;
 alter table rewards enable row level security;
 alter table week_events enable row level security;
 alter table reward_tiers enable row level security;
+alter table opportunity_assignments enable row level security;
 
 -- Public read access: Anyone (authenticated or anonymous) can view the scoreboard
 drop policy if exists "Allow public read on members" on members;
@@ -144,6 +169,9 @@ create policy "Allow public read on reward_tiers" on reward_tiers for select usi
 drop policy if exists "Allow public read on week_events" on week_events;
 create policy "Allow public read on week_events" on week_events for select using (true);
 
+drop policy if exists "Allow public read on opportunity_assignments" on opportunity_assignments;
+create policy "Allow public read on opportunity_assignments" on opportunity_assignments for select using (true);
+
 -- ==============================================================================
 -- WRITE ACCESS: ADMIN-ONLY RPCs
 -- No direct INSERT/UPDATE/DELETE from the browser. Every write goes through a
@@ -152,7 +180,7 @@ create policy "Allow public read on week_events" on week_events for select using
 -- ==============================================================================
 
 -- Browser roles keep read-only access; auth_user_id is hidden from public reads.
-revoke insert, update, delete on members, weeks, point_entries, weekly_results, rewards, week_events, reward_tiers from anon, authenticated;
+revoke insert, update, delete on members, weeks, point_entries, weekly_results, rewards, week_events, reward_tiers, opportunity_assignments from anon, authenticated;
 revoke select on members from anon, authenticated;
 grant select (id, name, avatar_url, role, created_at) on members to anon, authenticated;
 
@@ -454,6 +482,111 @@ begin
 end;
 $$;
 
+-- ==============================================================================
+-- OPPORTUNITY ASSIGNMENTS
+-- ==============================================================================
+create or replace function award_assignment(p_id text) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_row opportunity_assignments;
+  v_week text;
+  v_entry text;
+begin
+  select * into v_row from opportunity_assignments where id = p_id for update;
+  if not found or v_row.status <> 'pending' or v_row.cancelled then
+    return;
+  end if;
+  select id into v_week from weeks where status = 'open' order by start_at limit 1;
+  if v_week is null then
+    return; -- stays pending until a week is open
+  end if;
+  insert into point_entries (member_id, week_id, delta, reason_category, note, created_by)
+  values (v_row.member_id, v_week, v_row.points, 'Opportunity', v_row.title, v_row.created_by)
+  returning id into v_entry;
+  update opportunity_assignments set status = 'awarded', award_entry_id = v_entry where id = p_id;
+end;
+$$;
+
+create or replace function assign_member(
+  p_opportunity_id text, p_member_id text, p_points integer, p_title text, p_ends_at timestamptz
+) returns opportunity_assignments
+language plpgsql security definer set search_path = public as $$
+declare
+  v_admin text := require_admin();
+  v_row opportunity_assignments;
+begin
+  if p_points is null or p_points <= 0 then
+    raise exception 'Points must be a positive integer';
+  end if;
+  if p_member_id = v_admin then
+    raise exception 'Admins are not permitted to award points to themselves';
+  end if;
+  begin
+    insert into opportunity_assignments (opportunity_id, member_id, points, title, ends_at, created_by)
+    values (p_opportunity_id, p_member_id, p_points, p_title, p_ends_at, v_admin)
+    returning * into v_row;
+  exception when unique_violation then
+    raise exception 'Member is already assigned to this opportunity';
+  end;
+  return v_row;
+end;
+$$;
+
+create or replace function unassign_member(p_id text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform require_admin();
+  delete from opportunity_assignments where id = p_id and status = 'pending';
+  if not found then
+    raise exception 'Assignment already awarded; revert it instead';
+  end if;
+end;
+$$;
+
+create or replace function sync_opportunities(p_items jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform require_admin();
+  update opportunity_assignments a
+     set title = x.title, ends_at = x.ends_at, cancelled = coalesce(x.cancelled, false)
+    from jsonb_to_recordset(p_items) as x(opportunity_id text, title text, ends_at timestamptz, cancelled boolean)
+   where a.opportunity_id = x.opportunity_id and a.status = 'pending';
+end;
+$$;
+
+create or replace function complete_opportunity(p_opportunity_id text) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_id text;
+begin
+  perform require_admin();
+  if not exists (select 1 from weeks where status = 'open') then
+    raise exception 'No open week. Reopen a week first.';
+  end if;
+  for v_id in
+    select id from opportunity_assignments where opportunity_id = p_opportunity_id and status = 'pending'
+  loop
+    perform award_assignment(v_id);
+  end loop;
+end;
+$$;
+
+create or replace function award_due_opportunities() returns integer
+language plpgsql security definer set search_path = public as $$
+declare
+  v_id text;
+  v_n integer := 0;
+begin
+  for v_id in
+    select id from opportunity_assignments
+    where status = 'pending' and not cancelled and ends_at <= now()
+  loop
+    perform award_assignment(v_id);
+    v_n := v_n + 1;
+  end loop;
+  return v_n;
+end;
+$$;
+
 -- Only signed-in admins may call write RPCs; helpers are internal-only.
 revoke execute on function
   current_admin_id(), require_admin(), current_admin(),
@@ -462,7 +595,10 @@ revoke execute on function
   bulk_award_points(text[], integer, text, text, text),
   revert_entry(text), mark_reward_delivered(text),
   reopen_week(text, text), close_week(text), add_member(text),
-  set_reward_tier(integer, text)
+  set_reward_tier(integer, text),
+  award_assignment(text), award_due_opportunities(),
+  assign_member(text, text, integer, text, timestamptz), unassign_member(text),
+  sync_opportunities(jsonb), complete_opportunity(text)
 from public, anon, authenticated;
 grant execute on function server_now() to anon, authenticated;
 grant execute on function
@@ -471,7 +607,9 @@ grant execute on function
   bulk_award_points(text[], integer, text, text, text),
   revert_entry(text), mark_reward_delivered(text),
   reopen_week(text, text), close_week(text), add_member(text),
-  set_reward_tier(integer, text)
+  set_reward_tier(integer, text),
+  assign_member(text, text, integer, text, timestamptz), unassign_member(text),
+  sync_opportunities(jsonb), complete_opportunity(text)
 to authenticated;
 
 -- ==============================================================================
@@ -497,6 +635,7 @@ on conflict (place) do nothing;
 -- ==============================================================================
 create extension if not exists pg_cron;
 select cron.schedule('close-expired-weeks', '* * * * *', 'select close_expired_weeks()');
+select cron.schedule('award-due-opportunities', '* * * * *', 'select award_due_opportunities()');
 
 -- ==============================================================================
 -- SEED FIRST WEEK (Monday 00:00 IST of the current week; skipped if any week exists)
