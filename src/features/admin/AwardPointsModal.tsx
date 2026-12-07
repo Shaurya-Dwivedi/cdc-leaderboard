@@ -182,7 +182,7 @@ export function AwardPointsModal({ open, onClose, preselectedMemberId }: AwardPo
                 Points (Positive or Negative) <span className="text-accent">*</span>
               </label>
               {isLargeAdjustment && (
-                <span className="text-[11px] text-amber-500 font-medium">
+                <span className="text-[11px] text-amber-800 font-medium">
                   Large adjustment (requires confirmation)
                 </span>
               )}

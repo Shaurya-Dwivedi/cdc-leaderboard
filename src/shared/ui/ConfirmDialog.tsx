@@ -30,7 +30,7 @@ export function ConfirmDialog({
         >
           <AlertTriangle
             className={`h-5 w-5 ${
-              variant === 'danger' ? 'text-red-500' : 'text-amber-500'
+              variant === 'danger' ? 'text-red-700' : 'text-amber-700'
             }`}
           />
         </div>
@@ -52,7 +52,7 @@ export function ConfirmDialog({
           }}
           className={`rounded-full px-4 py-2 text-sm font-bold text-white transition-colors cursor-pointer ${
             variant === 'danger'
-              ? 'bg-red-500 hover:bg-red-600'
+              ? 'bg-red-700 hover:bg-red-800'
               : 'bg-accent hover:bg-accent-hover'
           }`}
         >

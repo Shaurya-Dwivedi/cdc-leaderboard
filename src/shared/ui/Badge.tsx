@@ -74,7 +74,7 @@ const badgeVariants = {
   default: 'bg-surface-secondary text-text-muted',
   accent: 'bg-accent/10 text-accent',
   success: 'bg-positive/10 text-positive',
-  warning: 'bg-amber-500/10 text-amber-500',
+  warning: 'bg-amber-500/10 text-amber-800',
   danger: 'bg-negative/10 text-negative',
   outline: 'border border-border text-text-muted',
 };

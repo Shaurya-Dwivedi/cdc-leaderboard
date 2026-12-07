@@ -52,7 +52,7 @@ export function WinnerAnnouncement() {
         particleCount: 50,
         spread: 60,
         origin: { y: 0.6 },
-        colors: ['#C8411E', '#1A1813', '#6E6A60', '#D6D0C2'],
+        colors: ['#9E6531', '#1D1642', '#D4A017', '#FFFFFF'],
         disableForReducedMotion: true,
       });
     } catch {
