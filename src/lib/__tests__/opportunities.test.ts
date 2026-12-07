@@ -13,6 +13,13 @@ describe('parseOpportunities', () => {
     expect(parse(row({ id: 'x1' }))[0].id).toBe('x1');
     expect(parse(row({}), row({})).map((o) => o.id)).toEqual(['2026-12-08|Acme|OA|1', '2026-12-08|Acme|OA|2']);
   });
+  it('keeps fallback ids stable when an earlier duplicate has ended', () => {
+    const r = parse(
+      row({ date: '2026-12-07', start: '08:00', end: '11:00' }),
+      row({ date: '2026-12-07', start: '13:00' }),
+    );
+    expect(r.map((o) => o.id)).toEqual(['2026-12-07|Acme|OA|2']);
+  });
   it('computes endsAt in IST', () => {
     expect(parse(row({ start: '09:30', end: '17:00' }))[0].endsAt).toBe('2026-12-08T11:30:00.000Z');
     expect(parse(row({ start: '09:30' }))[0].endsAt).toBe('2026-12-08T04:00:00.000Z');

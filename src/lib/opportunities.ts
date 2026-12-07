@@ -96,6 +96,9 @@ export function parseOpportunities(text: string, now: number = Date.now()): Oppo
     const date = parseDate(o.date ?? '');
     if (!date || !o.company) continue;
     const process = o.process ?? '';
+    // Count before any filter so fallback ids stay stable (and match upstream) as rows end.
+    const base = `${date}|${o.company}|${process}`;
+    seen[base] = (seen[base] ?? 0) + 1;
     if (process.toLowerCase() === 'break') continue;
 
     const startMin = parseTime(o.start ?? '');
@@ -107,8 +110,6 @@ export function parseOpportunities(text: string, now: number = Date.now()): Oppo
     const endsMs = istMs(date, endMin ?? 23 * 60 + 59);
     if (endsMs <= now) continue;
 
-    const base = `${date}|${o.company}|${process}`;
-    seen[base] = (seen[base] ?? 0) + 1;
     const st = (o.status ?? '').toLowerCase();
     out.push({
       id: o.id || `${base}|${seen[base]}`,
