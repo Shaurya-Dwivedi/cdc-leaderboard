@@ -32,7 +32,41 @@ export type ReasonCategory =
   | 'Mentoring'
   | 'Bug Fix'
   | 'Customer Feedback'
+  | 'Opportunity'
   | 'Other';
+
+export type AssignmentStatus = 'pending' | 'awarded';
+
+export interface Assignment {
+  id: string;
+  opportunityId: string;
+  memberId: string;
+  memberName: string;
+  points: number;
+  title: string;
+  endsAt: string;
+  cancelled: boolean;
+  status: AssignmentStatus;
+  awardEntryId?: string;
+  reverted: boolean;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface AssignMemberInput {
+  opportunityId: string;
+  memberId: string;
+  points: number;
+  title: string;
+  endsAt: string;
+}
+
+export interface OpportunitySnapshot {
+  opportunityId: string;
+  title: string;
+  endsAt: string;
+  cancelled: boolean;
+}
 
 export interface PointEntry {
   id: string;

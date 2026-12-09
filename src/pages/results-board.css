@@ -1,5 +1,5 @@
 /*
- * "Results board" look for LeaderboardPage. Every selector is under .rb (the page root),
+ * SPC IIT Jodhpur look for LeaderboardPage. Every selector is under .rb (the page root),
  * so nothing reaches other routes or the Toaster, which renders outside the page.
  */
 
@@ -7,132 +7,78 @@
 @layer theme, base, components, utilities;
 
 .rb {
-  /* Dark is the app default; html.light switches to paper. */
-  --rb-paper: #14130F;
-  --rb-ink: #ECE7DB;
-  --rb-muted: color-mix(in srgb, var(--rb-ink) 60%, var(--rb-paper));
-  --rb-rule: color-mix(in srgb, var(--rb-ink) 20%, var(--rb-paper));
-  --rb-accent: #C8411E;
   --rb-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --rb-margin: 3.75rem; /* rank column + gap: rules start where the text starts */
 
-  /* Point the app's Tailwind tokens at the board palette, so every utility inside
-     the page (admin modals included) draws from these five colours only. */
-  --color-surface: var(--rb-paper);
-  --color-surface-card: var(--rb-paper);
-  --color-surface-secondary: var(--rb-rule);
-  --color-text-primary: var(--rb-ink);
-  --color-text-muted: var(--rb-muted);
-  --color-border: var(--rb-rule);
-  --color-accent: var(--rb-accent);
-  --color-accent-hover: var(--rb-accent);
-  --color-gold: var(--rb-accent);
-  --color-silver: var(--rb-ink);
-  --color-bronze: var(--rb-ink);
-  --color-positive: var(--rb-ink);
-  --color-negative: var(--rb-ink);
-  --color-white: var(--rb-paper);
-  --color-black: var(--rb-paper);
-  --color-red-500: var(--rb-ink);
-  --color-red-600: var(--rb-ink);
-  --color-orange-500: var(--rb-ink);
-  --color-amber-500: var(--rb-ink);
-  --color-emerald-500: var(--rb-ink);
-  --color-teal-500: var(--rb-ink);
-  --color-cyan-500: var(--rb-ink);
-  --color-blue-500: var(--rb-ink);
-  --color-violet-500: var(--rb-ink);
-  --color-fuchsia-500: var(--rb-ink);
-  --color-rose-500: var(--rb-ink);
-  /* The app's .font-display / .font-body classes (modals use them) resolve to board type */
-  --font-display: 'Martian Mono', ui-monospace, monospace;
-  --font-body: 'Schibsted Grotesk', system-ui, sans-serif;
-
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  background-color: var(--rb-paper);
-  color: var(--rb-ink);
-  font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
 }
 
-html.light .rb {
-  --rb-paper: #F1EDE4;
-  --rb-ink: #1A1813;
-  --rb-muted: #6E6A60;
-  --rb-rule: #D6D0C2;
-}
-
-/* ---- Banned treatments, removed for everything inside the page ---- */
-.rb,
-.rb *,
-.rb *::before,
-.rb *::after {
-  background-image: none;
-  box-shadow: none;
-  text-shadow: none;
-  backdrop-filter: none;
-}
-.rb *:not(.rounded-full) {
-  border-radius: 0;
-}
-/* Modals: primary buttons go ink-on-paper; accent stays on borders only (small accent text fails AA). */
-.rb .bg-accent.text-white {
-  background-color: var(--rb-ink);
-}
-.rb [role='dialog'] {
-  border-color: var(--rb-ink);
-}
-.rb [role='dialog'] .text-accent {
-  color: var(--rb-ink);
-}
-/* Field outlines need 3:1 against paper; the hairline is decoration only. */
+/* Field outlines need 3:1 against white; the #E5E5E5 hairline is decoration only. */
 .rb input,
 .rb select,
 .rb textarea {
-  border-color: var(--rb-muted);
+  border-color: var(--color-text-muted);
 }
 
-/* ---- Type ---- */
 /* Combinable with utilities (text colour, weight), so these live in the components layer. */
 @layer components {
 .rb-num {
-  font-family: 'Martian Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
 }
-.rb-serif {
-  font-family: 'Young Serif', Georgia, serif;
-  font-weight: 400;
+.rb-heading {
+  font-weight: 600;
   letter-spacing: -0.01em;
+  color: var(--color-navy);
 }
 .rb-eyebrow {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--rb-muted);
+  color: var(--color-text-muted);
 }
 
-/* ---- Buttons ---- */
+.rb-card {
+  background-color: var(--color-surface-card);
+  border: 1px solid #EEE;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+/* ---- Buttons: pills; outlined bronze, primary filled bronze ---- */
 .rb-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
-  color: var(--rb-ink);
-  text-underline-offset: 4px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  background-color: var(--color-surface-card);
+  transition: background-color 150ms, color 150ms, border-color 150ms;
 }
 .rb-btn:hover:not(:disabled) {
-  text-decoration: underline;
+  background-color: var(--color-accent);
+  color: #FFFFFF;
 }
 .rb-btn:disabled {
   opacity: 0.5;
 }
 .rb-btn-primary {
-  background-color: var(--rb-ink);
-  color: var(--rb-paper);
+  background-color: var(--color-accent);
+  color: #FFFFFF;
+}
+.rb-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
 }
 .rb-btn-icon {
   display: inline-flex;
@@ -140,10 +86,11 @@ html.light .rb {
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  color: var(--rb-muted);
+  border-radius: 999px;
+  color: var(--color-text-muted);
 }
 .rb-btn-icon:hover {
-  color: var(--rb-ink);
+  color: var(--color-accent);
 }
 }
 
@@ -198,10 +145,10 @@ html.light .rb {
 .rb-unit {
   margin-left: 0.25rem;
   font-size: 0.6875rem;
-  color: var(--rb-muted);
+  color: var(--color-text-muted);
 }
 
-/* Hairline under each row, starting at the name column; hover lays a 2px ink rule over it. */
+/* Hairline under each row, starting at the name column; hover lays a 2px bronze rule over it. */
 .rb-row::after,
 .rb-row::before {
   content: '';
@@ -213,12 +160,12 @@ html.light .rb {
 }
 .rb-row::after {
   height: 1px;
-  background-color: var(--rb-rule);
+  background-color: var(--color-border);
 }
 .rb-row::before {
   z-index: 1;
   height: 2px;
-  background-color: var(--rb-ink);
+  background-color: var(--color-accent);
   transform: scaleX(0);
   transform-origin: left;
   opacity: 0;
@@ -239,7 +186,7 @@ html.light .rb {
   bottom: 0.75rem;
   left: calc(var(--rb-margin) - 0.5rem);
   width: 2px;
-  background-color: var(--rb-accent);
+  background-color: var(--color-accent);
   transform: translateX(-0.5rem);
   opacity: 0;
   pointer-events: none;
@@ -263,8 +210,10 @@ html.light .rb {
 }
 .rb-you {
   flex-shrink: 0;
-  border: 1px solid var(--rb-ink);
-  padding: 0 0.3rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  padding: 0 0.4rem;
+  color: var(--color-accent);
   font-size: 0.625rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -278,25 +227,25 @@ html.light .rb {
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  color: var(--rb-muted);
+  color: var(--color-text-muted);
 }
 .rb-award:hover:not(:disabled) {
-  color: var(--rb-ink);
+  color: var(--color-accent);
 }
 .rb-award:disabled {
   opacity: 0.35;
 }
 
 .rb-colhead {
-  position: sticky; /* below the 3.5rem masthead */
-  top: 3.5rem;
+  position: sticky;
+  top: 0;
   z-index: 20;
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--rb-muted);
-  background-color: var(--rb-paper);
-  border-bottom: 1px solid var(--rb-ink);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-card);
+  border-bottom: 1px solid var(--color-accent);
   padding: 0.5rem 0;
   display: none;
 }
@@ -330,8 +279,8 @@ html.light .rb {
     --rb-margin: 5.75rem;
   }
   .rb-grid {
-    grid-template-columns: 5rem minmax(0, 1fr) 4.5rem 6.5rem 7.5rem 2.75rem;
-    grid-template-areas: 'rank name move wk pts act';
+    grid-template-columns: 5rem minmax(0, 1fr) 6.5rem 7.5rem 2.75rem;
+    grid-template-areas: 'rank name wk pts act';
   }
   .rb-colhead {
     display: grid;
@@ -339,9 +288,6 @@ html.light .rb {
   .rb-sec {
     display: block;
     text-align: right;
-  }
-  .rb-move {
-    grid-area: move;
   }
   .rb-wk {
     grid-area: wk;
@@ -358,21 +304,6 @@ html.light .rb {
   .rb-award:focus-visible {
     opacity: 1;
   }
-}
-
-/* ---- Countdown: departure-board flaps ---- */
-.rb-flap {
-  border-top: 1px solid var(--rb-ink);
-  border-bottom: 1px solid var(--rb-ink);
-}
-.rb-flap::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background-color: var(--rb-paper);
 }
 
 @media (prefers-reduced-motion: reduce) {

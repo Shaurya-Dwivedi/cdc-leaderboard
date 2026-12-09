@@ -29,7 +29,7 @@ export function PodiumColumn({ entry, place, delay, ref }: PodiumColumnProps) {
       transition={{ ...fade, delay }}
     >
       <span className="rb-rank rb-num text-[2.25rem] text-text-muted sm:text-[2.75rem]">{place}</span>
-      <span className="rb-name rb-serif text-xl text-text-muted">Unclaimed</span>
+      <span className="rb-name rb-heading text-xl text-text-muted">Unclaimed</span>
     </motion.div>
   );
 }

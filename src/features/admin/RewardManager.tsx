@@ -40,7 +40,7 @@ function TierEditor({ tiers }: { tiers: RewardTier[] }) {
           onClick={() => setTiers.mutate(changed)}
           disabled={changed.length === 0 || setTiers.isPending}
           className={cn(
-            'px-3 py-1.5 text-[11px] font-bold rounded-lg transition-colors',
+            'px-3 py-1.5 text-[11px] font-bold rounded-full transition-colors',
             changed.length === 0 || setTiers.isPending
               ? 'bg-surface-secondary text-text-muted cursor-not-allowed'
               : 'bg-accent text-white hover:bg-accent-hover',
@@ -166,7 +166,7 @@ export function RewardManager({ open, onClose }: RewardManagerProps) {
                       <button
                         onClick={() => handleDeliver(reward.id)}
                         disabled={markDeliveredMutation.isPending}
-                        className="flex items-center gap-1.5 text-[11px] font-bold bg-accent hover:bg-accent-hover text-white px-3 py-1.5 rounded-lg transition-colors shadow-sm"
+                        className="flex items-center gap-1.5 text-[11px] font-bold bg-accent hover:bg-accent-hover text-white px-3 py-1.5 rounded-full transition-colors shadow-sm"
                       >
                         <Gift className="h-3.5 w-3.5" />
                         <span>Mark Delivered</span>

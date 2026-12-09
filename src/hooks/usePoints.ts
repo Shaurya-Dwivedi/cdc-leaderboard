@@ -43,6 +43,7 @@ export function useRevertEntry() {
   return useMutation({
     mutationFn: (entryId: string) => getApiClient().revertEntry(entryId),
     onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['assignments'] });
       qc.invalidateQueries({ queryKey: ['leaderboard'] });
       qc.invalidateQueries({ queryKey: ['activity'] });
       qc.invalidateQueries({ queryKey: ['auditLog'] });

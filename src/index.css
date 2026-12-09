@@ -1,26 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --color-surface: #0A0A0B;
-  --color-surface-card: #141416;
-  --color-surface-secondary: #1E1E22;
+  --color-surface: #FFFFFF;
+  --color-surface-card: #FFFFFF;
+  --color-surface-secondary: #F7F7F7;
 
-  --color-accent: #FF4D4F;
-  --color-accent-hover: #FF6B6D;
+  --color-accent: #9E6531;
+  --color-accent-hover: #87552A;
+  --color-navy: #1D1642;
 
-  --color-text-primary: #FAFAF8;
-  --color-text-muted: #71717A;
+  --color-text-primary: #111111;
+  --color-text-muted: #666666;
 
-  --color-border: #2A2A2E;
+  --color-border: #E5E5E5;
 
   --color-gold: #D4A017;
   --color-silver: #A0A0A0;
   --color-bronze: #CD7F32;
 
-  --color-positive: #22C55E;
-  --color-negative: #EF4444;
+  --color-positive: #166534;
+  --color-negative: #991B1B;
 
-  --font-display: 'JetBrains Mono', monospace;
+  --font-display: 'Inter', sans-serif;
   --font-body: 'Inter', sans-serif;
 }
 
@@ -36,16 +37,6 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-}
-
-/* ---- Light mode overrides ---- */
-html.light {
-  --color-surface: #FAFAF8;
-  --color-surface-card: #FFFFFF;
-  --color-surface-secondary: #F0F0ED;
-  --color-text-primary: #0A0A0B;
-  --color-text-muted: #71717A;
-  --color-border: #E0E0DC;
 }
 
 /* ---- Typography ---- */

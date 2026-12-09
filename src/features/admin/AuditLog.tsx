@@ -149,7 +149,7 @@ export function AuditLog({ open, onClose }: AuditLogProps) {
                         </span>
                       )}
                       {isCompensating && (
-                        <span className="text-[10px] bg-amber-500/20 text-amber-500 font-bold px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] bg-amber-500/20 text-amber-800 font-bold px-1.5 py-0.5 rounded">
                           REVERT ENTRY
                         </span>
                       )}

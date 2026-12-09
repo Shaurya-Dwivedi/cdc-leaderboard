@@ -26,10 +26,10 @@ export function HallOfFame() {
   }
 
   return (
-    <div className="py-2">
-      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-text-primary pb-3">
+    <div className="rb-card p-4 md:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-border pb-3">
         <div>
-          <h3 className="rb-serif text-2xl md:text-3xl">Hall of Fame & Past Champions</h3>
+          <h3 className="rb-heading text-2xl md:text-3xl">Hall of Fame & Past Champions</h3>
           <p className="mt-1 text-xs text-text-muted">
             Archived final standings and reward recipients from previous cycles.
           </p>

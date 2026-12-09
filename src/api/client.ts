@@ -11,6 +11,9 @@ import type {
   ActivityEntry,
   Member,
   WeekWithWinners,
+  Assignment,
+  AssignMemberInput,
+  OpportunitySnapshot,
 } from '../types';
 
 export type { Week };
@@ -41,6 +44,15 @@ export interface ApiClient {
   setRewardTier(place: number, label: string): Promise<RewardTier>;
   closeWeek(weekId: string): Promise<Week>;
   reopenWeek(weekId: string, reason: string): Promise<Week>;
+  getAssignments(): Promise<Assignment[]>;
+  /** Admin only. Points are awarded automatically when the opportunity ends. */
+  assignMember(input: AssignMemberInput): Promise<Assignment>;
+  /** Admin only. Only while the assignment is still pending. */
+  unassign(assignmentId: string): Promise<void>;
+  /** Admin only. Refreshes title/end/cancelled on pending assignments. */
+  syncOpportunities(items: OpportunitySnapshot[]): Promise<void>;
+  /** Admin only. Awards all pending assignments for the opportunity now. */
+  completeOpportunity(opportunityId: string): Promise<void>;
 }
 
 let _client: ApiClient | null = null;

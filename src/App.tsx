@@ -15,7 +15,7 @@ export default function App() {
           </Routes>
           <Toaster
             position="bottom-right"
-            // Colors come from the theme CSS variables, so toasts follow the light/dark toggle.
+            // Colors come from the theme CSS variables.
             toastOptions={{
               style: {
                 background: 'var(--color-surface-card)',

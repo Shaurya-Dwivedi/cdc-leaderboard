@@ -1,18 +1,15 @@
 import { useActivity } from '../../hooks/usePoints';
-import { CONFIG } from '../../config';
 import { formatDistanceToNow } from 'date-fns';
 
 export function ActivityFeed() {
   const { data: activities = [], isLoading } = useActivity();
 
-  if (!CONFIG.SHOW_PUBLIC_FEED) return null;
-
   return (
     <section>
-      <div className="flex items-baseline justify-between border-b border-text-primary pb-2">
-        <h3 className="rb-serif text-lg">Live Activity Feed</h3>
+      <div className="flex items-baseline justify-between border-b border-border pb-2">
+        <h3 className="rb-heading text-lg">Live Activity Feed</h3>
         <span className="rb-eyebrow flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 bg-text-primary" aria-hidden />
+          <span className="h-1.5 w-1.5 rounded-full bg-positive" aria-hidden />
           Live
         </span>
       </div>
